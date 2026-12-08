@@ -11,6 +11,7 @@
 #include "GLES2/gl2.h"
 #include "GLES2/gl2ext.h"
 #include "AssOverlay.h"
+#include "AssDropAnimations.h"
 
 #define LOG_TAG "SubtitleRenderer"
 
@@ -137,25 +138,29 @@ jint nativeAssTrackGetHeight(JNIEnv* env, jclass clazz, jlong track) {
     return ((ASS_Track *) track)->PlayResY;
 }
 
-void nativeAssTrackReadBuffer(JNIEnv* env, jclass clazz, jlong track, jbyteArray buffer, jint offset, jint length) {
+void nativeAssTrackReadBuffer(JNIEnv* env, jclass clazz, jlong track, jbyteArray buffer, jint offset, jint length, jboolean dropAnimations) {
     if (!track) return;
     jboolean isCopy;
     jbyte* elements = (*env)->GetByteArrayElements(env, buffer, &isCopy);
     if (elements == NULL) {
         return;
     }
+    int firstEvent = ((ASS_Track *) track)->n_events;
     ass_process_data((ASS_Track *) track, elements + offset, length);
+    if (dropAnimations) assDropAnimations((ASS_Track *) track, firstEvent);
     (*env)->ReleaseByteArrayElements(env, buffer, elements, 0);
 }
 
-void nativeAssTrackReadChunk(JNIEnv* env, jclass clazz, jlong track, jlong start, jlong duration, jbyteArray buffer, jint offset, jint length) {
+void nativeAssTrackReadChunk(JNIEnv* env, jclass clazz, jlong track, jlong start, jlong duration, jbyteArray buffer, jint offset, jint length, jboolean dropAnimations) {
     if (!track) return;
     jboolean isCopy;
     jbyte* elements = (*env)->GetByteArrayElements(env, buffer, &isCopy);
     if (elements == NULL) {
         return;
     }
+    int firstEvent = ((ASS_Track *) track)->n_events;
     ass_process_chunk((ASS_Track *) track, elements + offset, length, start, duration);
+    if (dropAnimations) assDropAnimations((ASS_Track *) track, firstEvent);
     (*env)->ReleaseByteArrayElements(env, buffer, elements, 0);
 }
 
@@ -171,8 +176,8 @@ static JNINativeMethod trackMethodTable[] = {
         {"nativeAssTrackGetHeight", "(J)I", (void*) nativeAssTrackGetHeight},
         {"nativeAssTrackGetEvents", "(J)[Lio/github/peerless2012/ass/AssEvent;", (void*) nativeAssTrackGetEvents},
         {"nativeAssTrackClearEvents", "(J)V", (void*) nativeAssTrackClearEvents},
-        {"nativeAssTrackReadBuffer", "(J[BII)V", (void*)nativeAssTrackReadBuffer},
-        {"nativeAssTrackReadChunk", "(JJJ[BII)V", (void*)nativeAssTrackReadChunk},
+        {"nativeAssTrackReadBuffer", "(J[BIIZ)V", (void*)nativeAssTrackReadBuffer},
+        {"nativeAssTrackReadChunk", "(JJJ[BIIZ)V", (void*)nativeAssTrackReadChunk},
         {"nativeAssTrackDeinit", "(J)V", (void*)nativeAssTrackDeinit}
 };
 

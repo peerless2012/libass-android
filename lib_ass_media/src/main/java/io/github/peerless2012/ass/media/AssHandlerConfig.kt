@@ -21,5 +21,13 @@ data class AssHandlerConfig(
      * Only applies to OVERLAY and EFFECTS render types, except EFFECTS_ATLAS, which
      * always renders at video size. CUES mode is not affected.
      */
-    val maxRenderPixels: Int = 0
+    val maxRenderPixels: Int = 0,
+
+    /**
+     * Makes subtitles static as they are read, like dropAllAnimations in the Jellyfin web client: clears
+     * the event Effect field and blanks karaoke, \move, \fad, \fade and \t tags. The target tags of a \t stay
+     * as static tags and moving events sit at their default position. Timing, text, styles, \pos and
+     * drawings are kept.
+     */
+    val dropAllAnimations: Boolean = false
 )
