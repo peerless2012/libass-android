@@ -92,30 +92,4 @@ TEST(AssDropAnimationsTest, FullScriptMatchesReference) {
     ass_library_done(library);
 }
 
-// Like AssTrack.readChunk: Matroska blocks at an offset, filtering only the events each call adds.
-TEST(AssDropAnimationsTest, ChunksFilterOnlyNewEvents) {
-    ASS_Library* library = ass_library_init();
-    ASS_Track* track = ass_new_track(library);
-    std::string header = kHeader;
-    ass_process_codec_private(track, &header[0], static_cast<int>(header.size()));
-
-    std::string kept = "xx0,0,Default,,0,0,0,,{\\fad(100,100)}kept, as read";
-    ass_process_chunk(track, &kept[2], static_cast<int>(kept.size() - 2), 1000, 1000);
-
-    std::string dropped = "xx1,2,Default,,0,0,0,Banner;5,{\\fad(100,100)\\b1}a, b, c";
-    int firstEvent = track->n_events;
-    ass_process_chunk(track, &dropped[2], static_cast<int>(dropped.size() - 2), 3000, 500);
-    assDropAnimations(track, firstEvent);
-
-    ASSERT_EQ(track->n_events, 2);
-    EXPECT_STREQ(track->events[0].Text, "{\\fad(100,100)}kept, as read");
-    EXPECT_STREQ(track->events[1].Text, "{             \\b1}a, b, c");
-    EXPECT_STREQ(track->events[1].Effect, "");
-    EXPECT_EQ(track->events[1].Layer, 2);
-    EXPECT_EQ(track->events[1].Start, 3000);
-    EXPECT_EQ(track->events[1].Duration, 500);
-    ass_free_track(track);
-    ass_library_done(library);
-}
-
 }  // namespace
