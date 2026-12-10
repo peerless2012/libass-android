@@ -300,6 +300,7 @@ class AssHandler(
         }
 
         val track = ass.createTrack()
+        track.dropAnimations = config.dropAllAnimations
         if (format.initializationData.size > 0) {
             val header = AssHeaderParser.parse(format, renderType != AssRenderType.CUES)
             track.readBuffer(header)
